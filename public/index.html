@@ -209,6 +209,30 @@ input[type=text]:focus-visible,select:focus-visible{outline:0;border-color:var(-
 .toast{box-shadow:0 8px 24px rgba(0,0,0,.35);padding:10px 18px}
 .credit{padding-top:10px}
 @media (max-width:640px){.tabs{display:flex;width:100%}.tab{flex:1;padding:8px 6px}header{gap:8px}.vol input{width:80px}}
+
+/* seek bar */
+#seek{position:sticky;bottom:12px;z-index:6;margin:16px auto 0;max-width:680px;padding:10px 16px 12px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+#seek .shead{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+#seekName{flex:1;min-width:0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#seek .sctl{display:flex;gap:6px;flex:none}
+#seek .sb{all:unset;box-sizing:border-box;cursor:pointer;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);-webkit-tap-highlight-color:transparent}
+#seek .sb:hover{border-color:var(--line-strong)}
+#seek .sb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#seek .sb svg{width:16px;height:16px;display:block}
+#seekPlay{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#seek .sb[disabled]{opacity:.4;cursor:default}
+#seek .sb.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#seek:not(.idle) #seekName{color:var(--ink);font-weight:600}
+#seek .srow{display:flex;align-items:center;gap:12px}
+#seek .tm{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted);min-width:34px}
+#seek .tm:last-child{text-align:right}
+#seekTrack{position:relative;flex:1;height:26px;cursor:pointer;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}
+#seekTrack::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;border-radius:999px;background:var(--line-strong);opacity:.7}
+#seekFill{position:absolute;left:0;top:50%;height:6px;margin-top:-3px;border-radius:999px;background:var(--accent);width:0}
+#seekKnob{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.35);left:0;transition:transform .12s}
+#seekTrack:focus-visible #seekKnob,#seekTrack:hover #seekKnob{transform:scale(1.2)}
+#seek.idle #seekTrack{cursor:default;opacity:.45}
+#seek.idle #seekKnob{display:none}
 </style>
 <script>try{if(localStorage.getItem("oz24-theme")!=="light")document.documentElement.setAttribute("data-theme","dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}</script>
 </head>
@@ -244,7 +268,7 @@ input[type=text]:focus-visible,select:focus-visible{outline:0;border-color:var(-
     </div>
     <div class="grid" id="cards"></div>
     <div class="hint">Notes are saved in this browser (use Export notes to keep a copy). Write your own cue per town (instrument, mood) and search by those words while the music plays.</div>
-  </section>
+    </section>
 
   <!-- LISTEN -->
   <section class="panel" id="listen">
@@ -311,6 +335,7 @@ input[type=text]:focus-visible,select:focus-visible{outline:0;border-color:var(-
 
       <h2>Volume and theme</h2>
       <ul>
+        <li><b>Seek bar:</b> at the bottom of the page it stays on every tab, so a track keeps playing and you keep control while you look at Auto Detect or Help. It shows how far into the track you are and how long it is. Click or drag along the line to jump to that part, or use the left and right arrow keys to move 5 seconds. The buttons beside it play, pause and resume the track, stop it, and turn looping on or off (the space bar also plays and pauses while the bar is selected).</li>
         <li>The slider at the top right sets playback volume. Click the speaker icon to mute; it changes to a muted icon, and clicking it again (or moving the slider) turns the sound back on. The Light mode / Dark mode button switches the look. Both are remembered.</li>
       </ul>
 
@@ -335,7 +360,18 @@ input[type=text]:focus-visible,select:focus-visible{outline:0;border-color:var(-
     </div>
   </section>
 </div>
-<footer class="credit">Made by <b>YooA</b> &middot; <span id="verText"></span> &middot; <button type="button" id="btnChangelog" class="verbtn">Change log</button></footer>
+<div id="seek" class="idle">
+      <div class="shead">
+        <div id="seekName">Nothing playing. Press a play button on a town.</div>
+        <div class="sctl">
+          <button type="button" class="sb" id="seekPlay" title="Play" aria-label="Play"></button>
+          <button type="button" class="sb" id="seekStop" title="Stop" aria-label="Stop"></button>
+          <button type="button" class="sb" id="seekLoop" title="Loop" aria-label="Loop" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="srow"><span class="tm" id="seekT">0:00</span><div id="seekTrack" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuenow="0" aria-valuemax="0"><div id="seekFill"></div><div id="seekKnob"></div></div><span class="tm" id="seekD">0:00</span></div>
+    </div>
+  <footer class="credit">Made by <b>YooA</b> &middot; <span id="verText"></span> &middot; <button type="button" id="btnChangelog" class="verbtn">Change log</button> &middot; <a id="lnkGithub" class="verbtn" href="https://github.com/Noviinha/Tower-of-Oz-24F-BGM-Helper" target="_blank" rel="noopener noreferrer">GitHub</a></footer>
 <div class="logwrap" id="logWrap" hidden><div class="logpanel" role="dialog" aria-label="Change log"><div class="loghead"><div class="ptitle">Change log</div><button type="button" id="logX" aria-label="Close">&times;</button></div><div class="logbody" id="logBody"></div></div></div>
 <div class="toast" id="toast">Copied</div>
 
@@ -456,11 +492,11 @@ document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){
 
 /* audio */
 var clipTimer=null, audioEl=null, vizOK=null, actx=null, analyser=null, freq=null, muted0=false;
-var vol0=store.get("vol",0.7);
+var vol0=store.get("vol",0.7), loop0=!!store.get("loop",false), lastP=null;
 var nowP=null;
 function mkAudio(cors){
   var a=new Audio();if(cors)a.crossOrigin="anonymous";
-  a.volume=vol0;a.muted=muted0;
+  a.volume=vol0;a.muted=muted0;a.loop=loop0;
   a.addEventListener("ended",function(){if(a===audioEl){nowP=null;refreshPlay()}});
   return a;
 }
@@ -525,7 +561,7 @@ function playPath(p,clipLen,rnd,onerr){
       .catch(function(){nowP=null;refreshPlay();if(onerr)onerr()});
     return;
   }
-  clearTimeout(clipTimer);audioEl.pause();nowP=p;
+  clearTimeout(clipTimer);audioEl.pause();nowP=p;lastP=p;
   wireViz();
   var a=audioEl,started=false;
   setTimeout(refreshPlay,0);
@@ -714,6 +750,58 @@ $("#cards").addEventListener("input",function(e){
 });
 
 
+
+/* SEEK BAR: shows the playing track's time and lets you click or drag to jump */
+(function(){
+  var bar=$("#seek"),tr=$("#seekTrack"),fill=$("#seekFill"),knob=$("#seekKnob"),tT=$("#seekT"),tD=$("#seekD"),nm=$("#seekName"),drag=false,df=0;
+  function fmt(x){if(!isFinite(x)||x<0)x=0;x=Math.floor(x);return Math.floor(x/60)+":"+("0"+x%60).slice(-2)}
+  function ready(){var a=audioEl;return !!nowP&&isFinite(a.duration)&&a.duration>0}
+  function fr(e){var r=tr.getBoundingClientRect();return r.width?Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)):0}
+  function seekTo(t){var a=audioEl;try{a.currentTime=Math.min(Math.max(0,t),Math.max(0,a.duration-.05))}catch(x){}}
+  tr.addEventListener("pointerdown",function(e){if(!ready())return;drag=true;df=fr(e);try{tr.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+  tr.addEventListener("pointermove",function(e){if(drag)df=fr(e)});
+  tr.addEventListener("pointerup",function(e){if(!drag)return;drag=false;if(ready())seekTo(fr(e)*audioEl.duration)});
+  tr.addEventListener("pointercancel",function(){drag=false});
+  tr.addEventListener("keydown",function(e){
+    if(!ready())return;var a=audioEl,k=e.key,t=null;
+    if(k==="ArrowRight"||k==="ArrowUp")t=a.currentTime+5;else if(k==="ArrowLeft"||k==="ArrowDown")t=a.currentTime-5;
+    else if(k==="Home")t=0;else if(k==="End")t=a.duration-.1;
+    if(t!==null){e.preventDefault();seekTo(t)}
+  });
+  var IC={
+    play:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>',
+    pause:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
+    stop:'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg>',
+    loop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>'
+  };
+  var bPlay=$("#seekPlay"),bStop=$("#seekStop"),bLoop=$("#seekLoop"),shownPlay="";
+  bStop.innerHTML=IC.stop;bLoop.innerHTML=IC.loop;
+  function togglePlay(){
+    var a=audioEl;
+    if(nowP){ if(a.paused){var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})} else a.pause() }
+    else if(lastP) playPath(lastP,0,false);
+  }
+  bPlay.onclick=togglePlay;
+  bStop.onclick=function(){if(nowP)stopAudio()};
+  bLoop.onclick=function(){loop0=!loop0;audioEl.loop=loop0;store.set("loop",loop0)};
+  tr.addEventListener("keydown",function(e){if(e.key===" "){e.preventDefault();togglePlay()}});
+  function tick(){
+    if(!bar.offsetParent)return;
+    var a=audioEl,ok=ready(),d=ok?a.duration:0,c=ok?(drag?df*d:a.currentTime):0,f=d?Math.min(1,c/d):0;
+    fill.style.width=(f*100)+"%";knob.style.left=(f*100)+"%";tT.textContent=fmt(c);tD.textContent=fmt(d);
+    bar.classList.toggle("idle",!ok);
+    var tn=lastP?townOf(lastP):"";
+    var label=ok?((townOf(nowP)?townOf(nowP)+" · ":"")+(TITLES[nowP]||nowP)):(lastP?"Stopped. Press play to start "+(tn||TITLES[lastP]||"the track")+" again.":"Nothing playing. Press a play button on a town.");
+    if(nm.textContent!==label)nm.textContent=label;
+    var st=nowP&&!a.paused?"pause":"play";
+    if(shownPlay!==st){shownPlay=st;bPlay.innerHTML=IC[st];var t=st==="pause"?"Pause":(nowP?"Resume":"Play");bPlay.title=t;bPlay.setAttribute("aria-label",t)}
+    if(st==="play"){var t2=nowP?"Resume":"Play";if(bPlay.title!==t2){bPlay.title=t2;bPlay.setAttribute("aria-label",t2)}}
+    bPlay.disabled=!nowP&&!lastP;bStop.disabled=!nowP;
+    bLoop.classList.toggle("on",loop0);bLoop.setAttribute("aria-pressed",loop0?"true":"false");
+    tr.setAttribute("aria-valuenow",Math.round(c));tr.setAttribute("aria-valuemax",Math.round(d));
+  }
+  setInterval(tick,100);tick();
+})();
 
 /* LISTEN (audio recognition) */
 var db=null, dbSig="", ls={stream:null,ctx:null,proc:null,src:null,ring:new Float32Array(FP.FS*12),n:0,rem:new Float32Array(0),sr:0,timer:null,busy:false}, lastBest=null;
@@ -1100,13 +1188,17 @@ renderCards();
 (function(){
 function $(s){return document.querySelector(s)}
 /* ---------- version and change log ---------- */
-var APP_VERSION="1.0";
-var CHANGELOG=[{v:"1.0",t:"Release",items:[
+var APP_VERSION="1.1";
+var CHANGELOG=[{v:"1.1",t:"Microphone and playback controls",items:[
+"Microphone option: a Listen with microphone button lets Auto Detect work on iPad, phones and any browser, by hearing the game sound through the microphone. Both listen buttons now say what they use.",
+"Seek bar at the bottom of the page, on every tab: shows the time played and the track length, and you can click or drag the line (or use the arrow keys) to jump to any part of the track.",
+"Playback controls on the seek bar: play, pause, resume, stop and loop.",
+"A GitHub link now sits in the footer next to the change log."
+]},{v:"1.0",t:"Release",items:[
 "Manual Playback: search the 32 quiz towns by name, short form, your own notes or track title. Enter copies the top match for the game and arrow keys move the highlight.",
 "Play and stop any town's track, with a live audio visualiser, a volume slider and a mute button.",
 "Auto Detect: matches the music playing on your computer to a track by audio fingerprinting and shows the town, a Strong or Likely label, plus other possible matches when it is only a Likely match. One button starts and stops it.",
 "Match view in Auto Detect: lines up your live audio against the matched track so you can watch the two move together, with a similarity reading.",
-"Microphone option: a Listen with microphone button lets Auto Detect work on iPad, phones and any browser, by hearing the game sound through the microphone.",
 "Smoother Match view: the bars now glide instead of flickering, and the matching work runs in a background worker so it no longer freezes the bars.",
 "Auto-copy option: tick the box and each new Strong match is copied for you. In browsers that cannot do Auto Detect, the Start button is switched off.",
 "Export notes and Import notes buttons on Manual Playback save your notes (and any tracks you reassigned) to a small file and load them back. Auto Detect also shows how many seconds of audio it has heard.",
