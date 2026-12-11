@@ -241,6 +241,11 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .tabrow .tabs{margin-bottom:0;width:auto}
 .nact{display:flex;gap:8px;align-items:center}
 @media(max-width:600px){.tabrow .tabs{width:100%}.nact{margin-left:auto}}
+.qwrap{position:relative;flex:1;display:flex;min-width:0}
+.qwrap #q{width:100%;padding-right:42px}
+#qClear{all:unset;box-sizing:border-box;position:absolute;right:8px;top:50%;margin-top:-14px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#qClear:hover,#qClear:focus-visible{background:var(--line);color:var(--ink)}
+#qClear[hidden]{display:none}
 </style>
 <script>try{if(localStorage.getItem("oz24-theme")!=="light")document.documentElement.setAttribute("data-theme","dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}</script>
 </head>
@@ -269,7 +274,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
   <section class="panel on" id="live">
     <div class="box">
       <div class="row">
-        <input type="text" id="q" placeholder="Type a town, or a word from your notes (e.g. 'flute')..." autocomplete="off" spellcheck="false">
+        <div class="qwrap"><input type="text" id="q" placeholder="Type a town, or a word from your notes (e.g. 'flute')..." autocomplete="off" spellcheck="false"><button type="button" id="qClear" title="Clear search" aria-label="Clear search" hidden>&times;</button></div>
         <button class="b p" id="copyTop">Copy top match</button>
       </div>
     </div>
@@ -738,12 +743,15 @@ function renderCards(){
 $("#btnExport").onclick=exportNotes;
 $("#btnImport").onclick=function(){$("#fileImport").click()};
 $("#fileImport").onchange=function(){if(this.files[0])importNotes(this.files[0]);this.value=""};
-$("#q").addEventListener("input",function(){hi=0;renderCards()});
+function qSync(){$("#qClear").hidden=!$("#q").value}
+$("#q").addEventListener("input",function(){hi=0;qSync();renderCards()});
+$("#qClear").onclick=function(){var q=$("#q");q.value="";hi=0;qSync();renderCards();q.focus()};
 $("#q").addEventListener("keydown",function(e){
   var order=$("#cards")._order||[];
   if(e.key==="Enter"){e.preventDefault();if(order[hi])copy(order[hi])}
   else if(e.key==="ArrowDown"){e.preventDefault();hi=Math.min(hi+1,order.length-1);renderCards()}
   else if(e.key==="ArrowUp"){e.preventDefault();hi=Math.max(hi-1,0);renderCards()}
+  else if(e.key==="Escape"&&this.value){this.value="";hi=0;qSync();renderCards()}
 });
 $("#copyTop").onclick=function(){var o=$("#cards")._order||[];if(o[hi])copy(o[hi])};
 $("#cards").addEventListener("click",function(e){
@@ -1198,6 +1206,7 @@ function $(s){return document.querySelector(s)}
 /* ---------- version and change log ---------- */
 var APP_VERSION="1.2";
 var CHANGELOG=[{v:"1.2",t:"Volume on the seek bar",items:[
+"A clear button (\u00d7) in the search box empties it in one tap; Escape does the same.",
 "The MapleStory logo is now the same size as on the Expedition Roster.",
 "Import notes, Export notes and the Light/Dark mode button now sit together on the same line as the page tabs. The theme button is plain, like the notes buttons.",
 "The volume slider and mute button moved from the top of the page into the seek bar, so all the playback controls are in one place. The bar is now fixed to the bottom of the screen on every tab, even when the page has little on it. The page no longer shifts sideways when you change tabs."
