@@ -246,6 +246,16 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 #qClear{all:unset;box-sizing:border-box;position:absolute;right:8px;top:50%;margin-top:-14px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
 #qClear:hover,#qClear:focus-visible{background:var(--line);color:var(--ink)}
 #qClear[hidden]{display:none}
+.lsstatus{margin-top:12px;line-height:1.45}
+.lsstatus #lsStat{display:block;min-height:1.45em}
+.lsstatus #lsHeard{display:block;min-height:1.45em;margin-top:2px}
+.lsstatus #lsHeard[hidden]{display:block!important;visibility:hidden}
+@media(max-width:900px){.lsstatus #lsStat{min-height:2.9em}}
+@media(max-width:560px){.lsstatus #lsStat{min-height:4.35em}}
+@media(max-width:380px){.lsstatus #lsStat{min-height:5.8em}.lsstatus #lsHeard{min-height:2.9em}}
+#lsAlt{line-height:1.45;min-height:1.45em}
+@media(max-width:700px){#lsAlt{min-height:2.9em}}
+@media(max-width:400px){#lsAlt{min-height:4.35em}}
 </style>
 <script>try{if(localStorage.getItem("oz24-theme")!=="light")document.documentElement.setAttribute("data-theme","dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}</script>
 </head>
@@ -290,8 +300,8 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
         <button class="b" id="lsMic"><span>Listen with microphone</span><small>(External mic, iPad / iPhone)</small></button>
         
         <button class="b" id="lsPrep">Prepare tracks</button>
-        <span class="stat" id="lsStat">Ready.</span><span class="stat" id="lsHeard" hidden></span>
       </div>
+      <div class="lsstatus"><span class="stat" id="lsStat">Ready.</span><span class="stat" id="lsHeard" hidden></span></div>
       <progress id="lsProg" value="0" max="1" hidden></progress>
       <div class="lsnote" id="lsNote"><b>Two ways to listen.</b> <b>Start listening</b> captures the game sound from your computer (Chrome or Edge on a desktop only). <b>Listen with microphone</b> works in any browser, including Safari on iPad: let the game sound play where the microphone can hear it. <span id="lsNoteMic" hidden><b>This browser cannot share computer audio, so use the microphone button.</b></span><span id="lsNoteBad" hidden><b>Neither option is available in this browser (the microphone needs a secure https page), so Auto Detect will not work here.</b> The other tabs work in any browser.</span></div>
       <div class="hint">Recognises the music playing on your computer and shows its town. Press <b>Start listening</b>, choose <b>Entire screen</b> and tick <b>Share system audio</b>. You can also share just the game's browser tab and tick <b>Share tab audio</b>. The sound is analysed on your computer. Nothing is recorded or sent anywhere. On an iPad or phone, or if you would rather use a microphone, press <b>Listen with microphone</b> and play the game sound out loud near the device.</div>
@@ -1207,6 +1217,8 @@ function $(s){return document.querySelector(s)}
 var APP_VERSION="1.2";
 var CHANGELOG=[{v:"1.2",t:"Volume on the seek bar",items:[
 "A clear button (\u00d7) in the search box empties it in one tap; Escape does the same.",
+"The Match view no longer jumps up and down when Other possible matches appears or disappears.",
+"The status text in Auto Detect now has a fixed space under the buttons, so the page no longer jumps when the message changes.",
 "The MapleStory logo is now the same size as on the Expedition Roster.",
 "Import notes, Export notes and the Light/Dark mode button now sit together on the same line as the page tabs. The theme button is plain, like the notes buttons.",
 "The volume slider and mute button moved from the top of the page into the seek bar, so all the playback controls are in one place. The bar is now fixed to the bottom of the screen on every tab, even when the page has little on it. The page no longer shifts sideways when you change tabs."
