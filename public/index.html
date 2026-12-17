@@ -1193,7 +1193,7 @@ async function startListen(mode){
   stream.getTracks().forEach(function(t){t.addEventListener("ended",stopListen)});
   setLsBtn(true);lsStat("Listening... collecting audio");
   lsVizLoop();
-  ls.timer=setInterval(analyse,1500);
+  ls.timer=setInterval(analyse,700);
   heardTick();ls.hT=setInterval(heardTick,500);
 }
 function heardTick(){
@@ -1260,6 +1260,7 @@ function $(s){return document.querySelector(s)}
 var APP_VERSION="1.4";
 var CHANGELOG=[{v:"1.4",t:"Temple of Time and tidy-ups",items:[
 "Three Doors is now called Temple of Time. Notes and track assignments saved under the old name carry over.",
+"Matching checks again every 0.7 seconds instead of 1.5, so a track is recognised sooner once enough audio has been heard. It still waits for the same amount of audio, so accuracy is unchanged.",
 "The play and stop icons on the town cards are now drawn as shapes, so they sit exactly in the centre of their buttons."
 ]},{v:"1.3",t:"Audio level meter and quiet audio",items:[
 "Audio level meter beside the Match view title: a small bar labelled Audio level shows how loud the sound is that Auto Detect is hearing. If the sound is very quiet it turns amber and a short \"Very quiet\" note appears next to it, so you know to turn the game music up.",
