@@ -195,7 +195,12 @@ input[type=text]:focus-visible,select:focus-visible{outline:0;border-color:var(-
 .ls-alt{margin-top:12px}
 .lsauto{margin:10px 18px 14px auto;padding:7px 12px;border-radius:10px;background:var(--surface-2)}
 .lsauto:hover{background:var(--surface-3)}
-.lsm-head{margin-bottom:2px}
+.lsm-head{margin-bottom:2px;min-height:27px}
+@media(max-width:719px){.lsm-head{min-height:58px;align-content:flex-start}}
+@media(max-width:599px){.lsm-head{min-height:86px}}
+@media(max-width:519px){.lsm-head{min-height:104px}}
+@media(max-width:345px){.lsm-head{min-height:123px}}
+.lsm-head{flex-wrap:wrap}
 .lsm-head b{font-size:15px}
 #lsMatch{height:190px;border-radius:12px;background:linear-gradient(180deg,var(--surface-2),var(--surface))}
 .lsm-legend{margin-top:10px}
@@ -264,9 +269,11 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .lvlbar{display:block;width:84px;height:6px;border-radius:999px;background:var(--line-strong);opacity:.8;overflow:hidden}
 .lvlbar i{display:block;height:100%;width:0;border-radius:999px;background:var(--c-archer)}
 #lsLvl.low .lvlbar i{background:#e0a030}
-#lsLvl{display:inline-flex;align-items:center}
-#lsHeard[hidden]~#lsLvl,#lsHeard[hidden]~#lsLvlTxt{visibility:hidden}
-#lsLvlTxt{font-size:12.5px;color:#e0a030}
+#lsHeard{display:none}
+#lsLvl{display:inline-flex;align-items:center;flex-wrap:wrap;margin:0 auto 0 14px;visibility:hidden}
+#lsLvl.on{visibility:visible}
+
+#lsLvlTxt{font-size:12.5px;color:#e0a030;margin-left:10px}
 @media(max-width:815px){.lsstatus .l2{min-height:2.9em}}
 @media(max-width:470px){.lsstatus .l2{min-height:3.6em}}
 @media(max-width:420px){.lsstatus .l2{min-height:4.85em}}
@@ -316,6 +323,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
         
         <button class="b" id="lsPrep">Prepare tracks</button>
       </div>
+      <div class="lsstatus"><span class="stat" id="lsStat">Ready.</span></div>
       <progress id="lsProg" value="0" max="1" hidden></progress>
       <div class="lsnote" id="lsNote"><b>Two ways to listen.</b> <b>Start listening</b> captures the game sound from your computer (Chrome or Edge on a desktop only). <b>Listen with microphone</b> works in any browser, including Safari on iPad: let the game sound play where the microphone can hear it. <span id="lsNoteMic" hidden><b>This browser cannot share computer audio, so use the microphone button.</b></span><span id="lsNoteBad" hidden><b>Neither option is available in this browser (the microphone needs a secure https page), so Auto Detect will not work here.</b> The other tabs work in any browser.</span></div>
       <div class="hint">Recognises the music playing on your computer and shows its town. Press <b>Start listening</b>, choose <b>Entire screen</b> and tick <b>Share system audio</b>. You can also share just the game's browser tab and tick <b>Share tab audio</b>. The sound is analysed on your computer. Nothing is recorded or sent anywhere. On an iPad or phone, or if you would rather use a microphone, press <b>Listen with microphone</b> and play the game sound out loud near the device.</div>
@@ -332,10 +340,9 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
       <label class="lsauto" id="lsAutoWrap" style="margin-left:auto"><input type="checkbox" id="lsAuto"><span>Auto-copy on a Strong match</span></label>
     </div>
       <div class="box" id="lsMatchBox">
-      <div class="lsm-head"><b>Match view</b><span class="ls-pill" id="lsSim" hidden></span></div>
+      <div class="lsm-head"><b>Match view</b><span id="lsHeard" hidden></span><span id="lsLvl" title="How loud the sound is that the tool is hearing" aria-hidden="true"><span class="lvllbl">Audio level</span><span class="lvlbar"><i id="lsLvlBar"></i></span><span class="stat" id="lsLvlTxt"></span></span><span class="ls-pill" id="lsSim" hidden></span></div>
       <canvas id="lsMatch" title="Live audio (top) against the matched track (bottom)"></canvas>
       <div class="lsm-legend"><span><i class="dot heard"></i>Live audio</span><span><i class="dot ref"></i><span id="lsMatchTrack">Matched track</span></span></div>
-      <div class="lsstatus" style="margin-top:10px"><span class="stat" id="lsStat">Ready.</span><div class="l2"><span class="stat" id="lsHeard" hidden></span><span id="lsLvl" title="How loud the sound is that the tool is hearing" aria-hidden="true"><span class="lvllbl">Audio level</span><span class="lvlbar"><i id="lsLvlBar"></i></span></span><span class="stat" id="lsLvlTxt"></span></div></div>
       <div class="stat" id="lsMatchCap">Start listening. Once a track is recognised, its sound is shown against what you are hearing so you can watch them match.</div>
     </div>
   </section>
@@ -364,7 +371,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
         <li>The first time, it downloads and analyses every assigned track. This takes a few minutes because the server is slow to serve tracks it has not sent recently. The audio and its analysis are then saved on this computer (about 80 MB), so later visits start straight away and playback uses the saved copy. The status line shows how many tracks are saved.</li>
         <li><b>Prepare tracks</b> downloads and analyses everything again and retries any track that failed.</li>
         <li><b>Match view:</b> once a track is matched, it shows your live audio (red, upward) against the matched track (green, downward), lined up in time, with a similarity percentage. When they move together, the match is right.</li>
-        <li><b>Level meter:</b> under the status line, the small bar shows how loud the sound is that the tool is hearing. If it turns amber and says <b>Very quiet</b>, turn the game music up a little. Quiet music is also boosted automatically before matching, so low volume or headphones still work, but louder audio matches faster.</li>
+        <li><b>Level meter:</b> beside the Match view title, the small bar shows how loud the sound is that the tool is hearing. If it turns amber and the text next to it says <b>Very quiet</b>, turn the game music up a little. Quiet music is also boosted automatically before matching, so low volume or headphones still work, but louder audio matches faster.</li>
         <li><b>Auto-copy:</b> tick <b>Auto-copy on a Strong match</b> and the town name is copied to your clipboard each time a new Strong match appears, so you can switch to the game and paste. It copies once per town, not on every update. If the browser blocks the copy while you are in another window, it copies as soon as you return to this tab. The setting is remembered.</li>
         <li><b>Browser:</b> <b>Start listening</b> captures the game sound from your computer and needs Chrome or Edge on a desktop. Firefox and Safari cannot share system audio (the other tabs work everywhere). Quiet or very short clips, or loud voice chat over the music, can lower accuracy.</li>
         <li><b>Microphone (iPad and phones):</b> press <b>Listen with microphone</b> and allow the microphone. Play the game sound out loud near the device, for example from your computer speakers, and keep the room quiet. It works in any browser with a microphone, including Safari on iPad, but it is less accurate than capturing the sound directly, and it may need a few more seconds to lock on. On iPad, auto-copy may not work, so use the Copy name button. Adding the page to your Home Screen stops Safari clearing your saved tracks.</li>
@@ -1087,7 +1094,7 @@ function lsLevelUpdate(){
   var low=ls.n>=FP.FS&&r>=quietLevel()&&recentRms(1)<lowLevel();
   if(low!==lsLvlLow){
     lsLvlLow=low;$("#lsLvl").classList.toggle("low",low);
-    $("#lsLvlTxt").textContent=low?"Very quiet. Turn the game music up for faster matching.":"";
+    $("#lsLvlTxt").textContent=low?"Very quiet. Turn the game music up.":"";
   }
 }
 var lsLastDraw=0,lsDH2=new Float32Array(FP.BN),lsDR2=new Float32Array(FP.BN);
@@ -1190,12 +1197,12 @@ async function startListen(mode){
   heardTick();ls.hT=setInterval(heardTick,500);
 }
 function heardTick(){
-  var el=$("#lsHeard"),sec=Math.floor((ls.heard||0)/FP.FS);el.hidden=false;
+  var el=$("#lsHeard"),sec=Math.floor((ls.heard||0)/FP.FS);el.hidden=false;$("#lsLvl").classList.add("on");
   el.textContent="";
 }
 function stopListen(){
   if(!ls.stream)return;
-  clearInterval(ls.timer);ls.timer=null;clearInterval(ls.hT);ls.hT=null;$("#lsHeard").hidden=true;
+  clearInterval(ls.timer);ls.timer=null;clearInterval(ls.hT);ls.hT=null;$("#lsHeard").hidden=true;$("#lsLvl").classList.remove("on");
   try{ls.proc.onaudioprocess=null;ls.src.disconnect();ls.proc.disconnect();ls.ctx.close()}catch(e){}
   ls.stream.getTracks().forEach(function(t){t.stop()});ls.stream=null;
   setLsBtn(false);lsStat("Stopped.");
@@ -1250,14 +1257,14 @@ renderCards();
 (function(){
 function $(s){return document.querySelector(s)}
 /* ---------- version and change log ---------- */
-var APP_VERSION="1.3";
-var CHANGELOG=[{v:"1.3",t:"Audio level meter and quiet audio",items:[
-"The play and stop icons on the town cards are now drawn as shapes, so they sit exactly in the centre of their buttons.",
+var APP_VERSION="1.4";
+var CHANGELOG=[{v:"1.4",t:"Temple of Time and tidy-ups",items:[
 "Three Doors is now called Temple of Time. Notes and track assignments saved under the old name carry over.",
-"Audio level meter in the Match view: a small bar labelled Audio level shows how loud the sound is that Auto Detect is hearing. If the sound is very quiet it turns amber and says so, so you know to turn the game music up.",
+"The play and stop icons on the town cards are now drawn as shapes, so they sit exactly in the centre of their buttons."
+]},{v:"1.3",t:"Audio level meter and quiet audio",items:[
+"Audio level meter beside the Match view title: a small bar labelled Audio level shows how loud the sound is that Auto Detect is hearing. If the sound is very quiet it turns amber and a short \"Very quiet\" note appears next to it, so you know to turn the game music up.",
 "Quiet music is now boosted automatically before matching, so low volume, headphones and quiet microphones still match.",
 "Fixed \"No sound heard\" showing while quiet game music was playing: only true silence counts as no sound now, so quiet music is matched too.",
-"The status line and audio level meter now sit inside the Match view box, under the legend.",
 "Removed the \"Heard N s of audio\" counter and the duplicate \"Listening\" text under the Match view. Only the status line is shown."
 ]},{v:"1.2",t:"Volume on the seek bar",items:[
 "A clear button (\u00d7) in the search box empties it in one tap; Escape does the same.",
